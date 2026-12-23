@@ -18,8 +18,8 @@ function makeRoad(): THREE.Mesh {
   const geo = new THREE.PlaneGeometry(ROAD_HALF_WIDTH * 2, STREET_LENGTH, 1, 1);
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x3a3330,
-    roughness: 0.92,
+    color: 0x6b5f58,
+    roughness: 0.88,
     metalness: 0.04,
   });
   const mesh = new THREE.Mesh(geo, mat);
@@ -33,7 +33,7 @@ function makeSidewalk(side: -1 | 1): THREE.Mesh {
   const geo = new THREE.PlaneGeometry(3.2, STREET_LENGTH, 1, 1);
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x8a6a52,
+    color: 0xa88468,
     roughness: 0.95,
     metalness: 0.02,
   });
@@ -45,7 +45,12 @@ function makeSidewalk(side: -1 | 1): THREE.Mesh {
 
 function makeDash(): THREE.Mesh {
   const geo = new THREE.BoxGeometry(0.16, 0.03, 2.2);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xf2e6b8, roughness: 0.6 });
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xf2e6b8,
+    emissive: 0xf2e6b8,
+    emissiveIntensity: 0.22,
+    roughness: 0.6,
+  });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.y = 0.03;
   mesh.frustumCulled = true;
@@ -54,7 +59,12 @@ function makeDash(): THREE.Mesh {
 
 function makeEdgeLine(side: -1 | 1): THREE.Mesh {
   const geo = new THREE.BoxGeometry(0.1, 0.025, STREET_LENGTH);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xd9c48a, roughness: 0.7 });
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xd9c48a,
+    emissive: 0xd9c48a,
+    emissiveIntensity: 0.18,
+    roughness: 0.7,
+  });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(side * (ROAD_HALF_WIDTH - 0.18), 0.025, -STREET_LENGTH / 2 + 16);
   mesh.frustumCulled = true;
@@ -65,12 +75,12 @@ function makeLamp(): THREE.Group {
   const group = new THREE.Group();
   const pole = new THREE.Mesh(
     new THREE.CylinderGeometry(0.07, 0.09, 4.4, 6),
-    new THREE.MeshStandardMaterial({ color: 0x3b332c, roughness: 0.7 }),
+    new THREE.MeshStandardMaterial({ color: 0x5a4c40, roughness: 0.7 }),
   );
   pole.position.y = 2.2;
   const arm = new THREE.Mesh(
     new THREE.BoxGeometry(0.9, 0.08, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x3b332c, roughness: 0.7 }),
+    new THREE.MeshStandardMaterial({ color: 0x5a4c40, roughness: 0.7 }),
   );
   arm.position.set(0.4, 4.3, 0);
   const bulb = new THREE.Mesh(

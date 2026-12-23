@@ -66,7 +66,8 @@ export function createSunsetLights(scene: THREE.Scene): SkyRig {
   scene.add(sun.target);
 
   const fill = new THREE.DirectionalLight(look.fillColor, look.fillIntensity);
-  fill.position.set(12, 8, -10);
+  // 鏡頭側補光（+Z 為騎士後方）：打亮騎士/人群朝向鏡頭的背部，避免暮色成剪影。
+  fill.position.set(10, 7, 14);
   scene.add(fill);
 
   return { sky: createSunsetSky(), sun, hemi, fill };
@@ -78,7 +79,13 @@ export function applySunsetFog(scene: THREE.Scene): void {
   scene.background = new THREE.Color(look.fog);
 }
 
-export function applyDayCycleLook(scene: THREE.Scene, rig: SkyRig, look: DayCycleLook): void {
+export function applyDayCycleLook(
+  scene: THREE.Scene,
+  rig: SkyRig,
+  look: DayCycleLook,
+  renderer?: THREE.WebGLRenderer,
+): void {
+  if (renderer) renderer.toneMappingExposure = look.exposure;
   const mat = rig.sky.material as THREE.ShaderMaterial;
   (mat.uniforms.uZenith!.value as THREE.Vector3).set(...look.zenith);
   (mat.uniforms.uMid!.value as THREE.Vector3).set(...look.mid);

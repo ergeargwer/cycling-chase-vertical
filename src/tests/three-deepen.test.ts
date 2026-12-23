@@ -9,7 +9,7 @@ import {
 } from '../three/cameraJuice';
 import { createChaseCamera, placeChaseCamera } from '../three/chaseCamera';
 import { baishatunSway, crowdMemberPose, marathonBounce, pelotonRotate } from '../three/crowdMotion';
-import { rideDayCycle, zenithLuma } from '../three/dayCycle';
+import { DAY_CYCLE_SEC, READABILITY_FLOORS, rideDayCycle, zenithLuma } from '../three/dayCycle';
 import { gradeToPitchRad, pitchedForward, pitchedRoadY } from '../three/gradeVisual';
 import { formatThreeWorkoutHud } from '../three/workoutHud';
 
@@ -77,6 +77,20 @@ describe('3D 日夜與坡度', () => {
     expect(night.phase).toBe('night');
     expect(zenithLuma(night)).toBeLessThan(zenithLuma(start));
     expect(night.lampBoost).toBeGreaterThan(start.lampBoost);
+  });
+
+  it('全進程光照不低於可讀性下限（暮色/夜晚道路不全黑）', () => {
+    for (let t = 0; t < DAY_CYCLE_SEC; t += 5) {
+      const look = rideDayCycle(t);
+      expect(look.sunIntensity).toBeGreaterThanOrEqual(0.55);
+      expect(look.hemiIntensity).toBeGreaterThanOrEqual(0.65);
+      expect(look.fillIntensity).toBeGreaterThanOrEqual(0.4);
+      expect(look.exposure).toBeGreaterThanOrEqual(1.1);
+      expect(look.fogNear).toBeGreaterThanOrEqual(READABILITY_FLOORS.fogNear);
+      expect(look.fogFar).toBeGreaterThanOrEqual(READABILITY_FLOORS.fogFar);
+    }
+    // 暗階段靠曝光補償，日間曝光最低，避免整體過曝洗白。
+    expect(rideDayCycle(200).exposure).toBeGreaterThan(rideDayCycle(380).exposure);
   });
 
   it('上坡時前方路面升高，下坡則下降', () => {

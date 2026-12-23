@@ -19,6 +19,7 @@ import type { WorkoutId } from '../training/workouts';
 import { BuildingStreetPool } from './buildings';
 import { fovForSpeed, overtakeShakeSpec, shakeOffset, speedLineCount3d } from './cameraJuice';
 import { applyChaseFov, createChaseCamera, placeChaseCamera } from './chaseCamera';
+import { CharacterModelStore } from './characterModels';
 import { createCrowdPlaceholder, type CrowdPlaceholder } from './crowdPlaceholder';
 import { rideDayCycle } from './dayCycle';
 import { gradeToPitchRad } from './gradeVisual';
@@ -85,7 +86,10 @@ export class ThreeRide {
   private readonly street = new InfiniteStreet();
   private readonly furniture = new StreetFurniture();
   private readonly buildings = new BuildingStreetPool();
+  private readonly characters = new CharacterModelStore();
+  private readonly riderRoot = new THREE.Group();
   private readonly rider: RiderPlaceholder;
+  private riderModel: RiderPlaceholder | null = null;
   private readonly crowds = new CrowdSimulation();
   private readonly eventQueue = new EventQueue();
   private readonly crowdViews = new Map<string, CrowdPlaceholder>();
@@ -127,6 +131,9 @@ export class ThreeRide {
     this.renderer.setPixelRatio(clampPixelRatio(window.devicePixelRatio, quality.pixelRatioCap));
     this.renderer.setSize(width, height, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // ACES 讓燈泡/標線高光柔和捲落；曝光隨日夜進程調整（見 dayCycle exposure）。
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = rideDayCycle(0).exposure;
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
     this.renderer.domElement.style.display = 'block';
@@ -143,12 +150,15 @@ export class ThreeRide {
     this.world.add(this.furniture.root);
     this.world.add(this.buildings.root);
 
+    // 盒體騎士先上場，角色 GLB 載入成功後換上、失敗保留盒體。
     this.rider = createRiderPlaceholder();
-    this.world.add(this.rider.root);
+    this.riderRoot.name = 'rider-root';
+    this.riderRoot.add(this.rider.root);
+    this.world.add(this.riderRoot);
 
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(80, 180),
-      new THREE.MeshStandardMaterial({ color: 0x4a3428, roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: 0x6e4f3a, roughness: 1 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, -0.02, -50);
@@ -182,9 +192,15 @@ export class ThreeRide {
     };
     this.raf = requestAnimationFrame(loop);
     this.loadOverlay.render(this.buildings.progress);
-    await this.buildings.load((progress) => this.loadOverlay.render(progress));
+    const charactersReady = this.characters.load().then(() => this.applyCharacterModels());
+    await Promise.all([
+      this.buildings.load((progress) => this.loadOverlay.render(progress)),
+      charactersReady,
+    ]);
     this.loadOverlay.render(this.buildings.progress);
-    this.loadOverlay.hideSoon(this.buildings.fallbackCount > 0 ? 1800 : 1000);
+    this.loadOverlay.hideSoon(
+      this.buildings.fallbackCount > 0 || this.characters.failed.length > 0 ? 1800 : 1000,
+    );
   }
 
   resetRide(): void {
@@ -341,6 +357,7 @@ export class ThreeRide {
       this.furniture.update(travel);
       this.buildings.update(travel);
       this.rider.update(dt, sample.cadenceRpm);
+      this.riderModel?.update(dt, sample.cadenceRpm);
     } else {
       this.lastInterval = this.intervals.snapshot(sample.ftpRatio, sample.ftpWatts);
     }
@@ -352,12 +369,12 @@ export class ThreeRide {
 
     this.syncCrowds();
     const look = rideDayCycle(this.timeSec);
-    applyDayCycleLook(this.scene, this.skyRig, look);
+    applyDayCycleLook(this.scene, this.skyRig, look, this.renderer);
     this.furniture.setLampBoost(look.lampBoost);
     const quality = threeQualitySpec(this.qualityPreset);
     this.furniture.setQualityVisible(this.fps.quality !== 'minimal' && quality.showDetailProps);
 
-    this.rider.root.getWorldPosition(this.riderWorld);
+    this.riderRoot.getWorldPosition(this.riderWorld);
     const shake = this.currentShake(ts);
     // 鏡頭只跟隨部分俯仰，讓上坡路面在畫面中抬起、下坡落下。
     placeChaseCamera(this.camera, this.riderWorld, this.pitchRad * 0.28, shake);
@@ -400,11 +417,36 @@ export class ThreeRide {
       workoutActive: workoutHud.active,
       npWatts: metrics.npWatts,
       tss: metrics.tss,
-      fallbackNote:
-        this.buildings.fallbackCount > 0
-          ? `盒體街屋 ${this.buildings.fallbackCount} 件 · 人群／騎士為程式幾何`
-          : '',
+      sceneNote: this.sceneNote(),
     });
+  }
+
+  /** 角色 GLB 載入完成後換裝：騎士換模型、人群 view 重建；失敗件別維持盒體。 */
+  private applyCharacterModels(): void {
+    if (this.disposed) return;
+    const riderView = this.characters.createRiderView();
+    if (riderView && !this.riderModel) {
+      this.riderModel = riderView;
+      this.riderRoot.add(riderView.root);
+      this.rider.root.visible = false;
+    }
+    for (const view of this.crowdViews.values()) this.world.remove(view.root);
+    this.crowdViews.clear();
+    this.syncCrowds();
+  }
+
+  private sceneNote(): string {
+    const parts = ['3D'];
+    parts.push(
+      this.buildings.fallbackCount > 0
+        ? `盒體街屋 ${this.buildings.fallbackCount} 件`
+        : '街屋 GLB',
+    );
+    if (!this.characters.loaded) parts.push('角色載入中');
+    else if (this.characters.failed.length > 0)
+      parts.push(`角色 GLB ${this.characters.loadedCount} 件 · 盒體 ${this.characters.failed.length} 件`);
+    else parts.push('角色 GLB 灰模上色');
+    return parts.join(' · ');
   }
 
   private triggerOvertakeShake(nowMs: number): void {
@@ -427,7 +469,7 @@ export class ThreeRide {
       seen.add(snap.id);
       let view = this.crowdViews.get(snap.id);
       if (!view) {
-        view = createCrowdPlaceholder(snap.kind);
+        view = this.characters.createCrowdView(snap.kind) ?? createCrowdPlaceholder(snap.kind);
         this.crowdViews.set(snap.id, view);
         this.world.add(view.root);
       }
@@ -447,9 +489,13 @@ export class ThreeRide {
     (window as unknown as { __threeDebug?: unknown }).__threeDebug = {
       cameraBehind: () => ride.camera.position.z > ride.riderWorld.z,
       riderForwardZ: () => {
-        const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(ride.rider.root.quaternion);
+        const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(ride.riderRoot.quaternion);
         return fwd.z;
       },
+      charactersLoaded: () => ride.characters.loaded,
+      characterCount: () => ride.characters.loadedCount,
+      characterFallback: () => ride.characters.failed.length,
+      riderModel: () => Boolean(ride.riderModel),
       crowdCount: () => ride.crowds.liveCount,
       buildingsLoaded: () => ride.buildings.loaded,
       buildingError: () => ride.buildings.loadError,

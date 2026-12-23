@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "generated": "2026-12-23",
+  "pipeline": "Banana v3 (gemini-nano-banana-3) rear-view anchor -> Meshy image-to-3d meshy-7.5 should_texture=false (20 credits each) -> gltf-transform optimize simplify+meshopt, texture-compress webp (no textures in source)",
+  "notes": "Untextured meshes: assign flat material colors in engine, or retexture later (+10 credits each, not yet approved). Models face +Z toward viewer in Meshy thumbnail; rotate Y by PI so backs face the chase camera. Raw anchors/models/thumbnails in assets-src/characters/<slug>/ (gitignored, 289MB). Integrated 2026-12-23 in src/three/characterModels.ts: size measured via GLTFLoader Box3 (x,y,z), scaled to targetHeight (person-height aligned), vertex-color flat banding per character, per-file box fallback.",
+  "characters": [
+    {
+      "slug": "01-rider-back",
+      "label": "騎士背面（鐵人騎車後視）",
+      "file": "01-rider-back.glb",
+      "bytes": 318700,
+      "triangles": 73632,
+      "credits": 20,
+      "watertight": true,
+      "components": 12,
+      "size": [
+        0.661,
+        1.903,
+        1.212
+      ],
+      "targetHeight": 1.85
+    },
+    {
+      "slug": "02-pilgrim-back",
+      "label": "香燈腳背面（橘帽粉紅蝴蝶結）",
+      "file": "02-pilgrim-back.glb",
+      "bytes": 374032,
+      "triangles": 84822,
+      "credits": 20,
+      "watertight": true,
+      "components": 1,
+      "size": [
+        1.903,
+        1.585,
+        0.738
+      ],
+      "targetHeight": 2.0
+    },
+    {
+      "slug": "03-palanquin-back",
+      "label": "轎班神轎背面（粉紅轎頂黃制服勇字圓章）",
+      "file": "03-palanquin-back.glb",
+      "bytes": 349340,
+      "triangles": 79786,
+      "credits": 20,
+      "watertight": true,
+      "components": 1,
+      "size": [
+        1.339,
+        1.593,
+        1.902
+      ],
+      "targetHeight": 2.3
+    },
+    {
+      "slug": "04-marathon-back",
+      "label": "路跑人群背面（號碼布背面＋配速氣球）",
+      "file": "04-marathon-back.glb",
+      "bytes": 344780,
+      "triangles": 78482,
+      "credits": 20,
+      "watertight": true,
+      "components": 5,
+      "size": [
+        1.902,
+        1.875,
+        1.268
+      ],
+      "targetHeight": 2.1
+    },
+    {
+      "slug": "05-peloton-back",
+      "label": "單車集團背面",
+      "file": "05-peloton-back.glb",
+      "bytes": 381644,
+      "triangles": 88008,
+      "credits": 20,
+      "watertight": true,
+      "components": 26,
+      "size": [
+        0.878,
+        0.907,
+        1.902
+      ],
+      "targetHeight": 1.6
+    }
+  ],
+  "creditsTotal": 100,
+  "balanceBefore": 350,
+  "balanceAfter": 250
+}

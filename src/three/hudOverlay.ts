@@ -16,7 +16,7 @@ export interface ThreeHudState {
   workoutActive: boolean;
   npWatts: number;
   tss: number;
-  fallbackNote: string;
+  sceneNote: string;
 }
 
 export class ThreeHudOverlay {
@@ -35,7 +35,7 @@ export class ThreeHudOverlay {
       <div class="three-hud-workout" hidden></div>
       <div class="three-hud-banner" hidden></div>
       <div class="three-hud-fps"></div>
-      <div class="three-hud-note">3D PLACEHOLDER · 街屋 GLB · 人群／騎士為程式幾何</div>
+      <div class="three-hud-note">3D · 街屋 GLB · 角色載入中</div>
     `;
     parent.appendChild(this.root);
     this.stats = this.root.querySelector('.three-hud-stats')!;
@@ -54,9 +54,7 @@ export class ThreeHudOverlay {
       `NP ${Math.round(state.npWatts)} W · TSS ${state.tss.toFixed(1)}`,
       state.sourceLabel,
     ].join('\n');
-    this.note.textContent = state.fallbackNote
-      ? `3D PLACEHOLDER · ${state.fallbackNote}`
-      : '3D PLACEHOLDER · 街屋 GLB · 人群／騎士為程式幾何';
+    this.note.textContent = state.sceneNote;
     this.fps.textContent = `${Number(state.fps || 0).toFixed(0)} FPS`;
     if (state.workoutActive) {
       this.workout.hidden = false;
