@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>直式功率追逐 — Cycling Chase Vertical</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-shell">
+        <div id="game-root"></div>
+        <div id="pause-overlay" class="overlay" hidden>
+          <div class="overlay-card">
+            <h2>已暫停</h2>
+            <p>世界凍結。功率仍可調整，繼續後立刻生效。</p>
+            <button type="button" id="resume-btn">繼續騎乘</button>
+            <button type="button" id="summary-end-btn">結束本節</button>
+          </div>
+        </div>
+        <div id="summary-overlay" class="overlay" hidden>
+          <div class="overlay-card summary-card">
+            <h2>結算報告</h2>
+            <div id="summary-body" class="summary-grid"></div>
+            <div id="unlock-body" class="unlock-list"></div>
+            <button type="button" id="restart-btn">再騎一節</button>
+          </div>
+        </div>
+        <div id="settings-overlay" class="overlay" hidden>
+          <div class="overlay-card summary-card">
+            <h2>設定</h2>
+            <div class="settings-grid">
+              <label>體重 <input id="weight-input" type="number" min="35" max="180" step="1" value="70" /> kg</label>
+              <label>震動
+                <select id="shake-select">
+                  <option value="off">關閉</option>
+                  <option value="low">低</option>
+                  <option value="medium" selected>中</option>
+                  <option value="high">高</option>
+                </select>
+              </label>
+              <label><input id="juice-toggle" type="checkbox" checked /> Juice 特效</label>
+              <label><input id="mute-toggle" type="checkbox" /> 靜音</label>
+              <label><input id="haptic-toggle" type="checkbox" checked /> 裝置震動</label>
+              <label><input id="reduce-motion-toggle" type="checkbox" /> 減少動態</label>
+              <label><input id="grade-erg-toggle" type="checkbox" checked /> ERG 坡度模式</label>
+              <label><input id="auto-degrade-toggle" type="checkbox" checked /> 低幀率自動降級</label>
+              <label>區間色
+                <select id="color-vision-select">
+                  <option value="default">標準</option>
+                  <option value="colorblind">色盲友善</option>
+                </select>
+              </label>
+              <label>字體
+                <select id="font-scale-select">
+                  <option value="small">小</option>
+                  <option value="medium" selected>中</option>
+                  <option value="large">大</option>
+                </select>
+              </label>
+              <label>最大心率 <input id="max-hr-input" type="number" min="120" max="220" step="1" value="190" /></label>
+              <label>靜息心率 <input id="rest-hr-input" type="number" min="40" max="120" step="1" value="62" /></label>
+              <label><input id="ghost-race-toggle" type="checkbox" checked /> 與幽靈車手競速</label>
+              <label>3D 畫質
+                <select id="three-quality-select">
+                  <option value="high" selected>高</option>
+                  <option value="medium">中</option>
+                  <option value="low">低</option>
+                </select>
+              </label>
+            </div>
+            <h3>最近 10 次</h3>
+            <div id="history-body" class="history-list"></div>
+            <div class="controls-row">
+              <button type="button" id="export-json-btn">匯出 JSON</button>
+              <button type="button" id="export-csv-btn">匯出 CSV</button>
+            </div>
+            <button type="button" id="settings-close">關閉</button>
+          </div>
+        </div>
+        <div id="achievements-overlay" class="overlay" hidden>
+          <div class="overlay-card summary-card">
+            <h2>成就</h2>
+            <p id="achievement-progress" class="hint"></p>
+            <div id="achievement-body" class="achievement-list"></div>
+            <button type="button" id="achievements-close">關閉</button>
+          </div>
+        </div>
+        <div id="plan-overlay" class="overlay" hidden>
+          <div class="overlay-card summary-card">
+            <h2>四周訓練計畫</h2>
+            <div class="settings-grid">
+              <label>每週天數
+                <select id="plan-days-select">
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                </select>
+              </label>
+            </div>
+            <div class="controls-row">
+              <button type="button" id="plan-generate-btn">產生四周計畫</button>
+              <button type="button" id="plan-complete-btn">完成本堂</button>
+              <button type="button" id="plan-start-btn">開始下一堂</button>
+            </div>
+            <div id="plan-body" class="plan-list"></div>
+            <button type="button" id="plan-close">關閉</button>
+          </div>
+        </div>
+        <div id="error-overlay" class="overlay" hidden>
+          <div class="overlay-card">
+            <h2>發生錯誤</h2>
+            <p id="error-message">畫面暫時無法繼續。</p>
+            <button type="button" id="error-reload">重新整理</button>
+          </div>
+        </div>
+        <div id="tutorial-overlay" class="overlay" hidden>
+          <div class="overlay-card">
+            <p id="tutorial-step" class="hint"></p>
+            <h2 id="tutorial-title">新手引導</h2>
+            <p id="tutorial-body"></p>
+            <p id="tutorial-hint" class="hint"></p>
+            <button type="button" id="tutorial-next">下一步</button>
+            <button type="button" id="tutorial-skip">跳過</button>
+          </div>
+        </div>
+      </div>
+      <aside id="controls" aria-label="功率與連線控制">
+        <div class="controls-row">
+          <label for="ftp-input">FTP <input id="ftp-input" type="number" min="80" max="500" step="5" value="200" /> W</label>
+          <span id="source-pill" class="pill">模擬功率</span>
+        </div>
+        <div class="controls-row">
+          <label for="power-slider">模擬功率 <strong id="power-readout">110 W · 55%</strong></label>
+          <input id="power-slider" type="range" min="0" max="400" step="1" value="110" />
+        </div>
+        <div class="controls-row presets">
+          <button type="button" data-ratio="0.40">40%</button>
+          <button type="button" data-ratio="0.55">55%</button>
+          <button type="button" data-ratio="0.70">70%</button>
+          <button type="button" data-ratio="0.80">80%</button>
+          <button type="button" data-ratio="1.00">100%</button>
+        </div>
+        <div class="controls-row">
+          <label for="route-select">路線
+            <select id="route-select"></select>
+          </label>
+          <label for="workout-select">課表
+            <select id="workout-select"></select>
+          </label>
+          <label for="weather-select">天氣
+            <select id="weather-select"></select>
+          </label>
+          <button type="button" id="erg-btn">自由模式</button>
+          <button type="button" id="mute-btn">音效開</button>
+          <button type="button" id="settings-btn">設定</button>
+          <button type="button" id="achievements-btn">成就</button>
+          <button type="button" id="plan-btn">計畫</button>
+          <a id="mode-toggle" href="?mode=3d">3D 模式</a>
+        </div>
+        <div id="ghost-progress" class="workout-progress">
+          <p id="ghost-label" class="hint">幽靈：尚無最佳騎乘。騎完一節後若成績更好會自動存檔。</p>
+        </div>
+        <div id="route-progress" class="workout-progress">
+          <div id="route-fill" class="workout-fill"></div>
+          <p id="route-label" class="hint"></p>
+        </div>
+        <div id="workout-progress" class="workout-progress" hidden>
+          <div id="workout-fill" class="workout-fill"></div>
+          <p id="workout-label" class="hint"></p>
+        </div>
+        <div id="zone-legend" class="zone-legend" aria-label="功率區間色"></div>
+        <div class="controls-row">
+          <button type="button" id="pause-btn">暫停</button>
+          <button type="button" id="end-btn">結束本節</button>
+          <button type="button" id="ble-connect">連接訓練台</button>
+          <button type="button" id="ble-disconnect" disabled>中斷</button>
+          <button type="button" id="hr-connect">連接心率帶</button>
+          <button type="button" id="hr-disconnect" disabled>中斷心率</button>
+        </div>
+        <p class="hint">預設淡水河濱、55%：與路跑同速、略快於繞境（48%）、略慢於集團（64%）。爬坡路線同 %FTP 會較吃力。無裝置時用滑桿即可遊玩。</p>
+        <p id="keyboard-help" class="hint keys"></p>
+        <p id="ble-status" class="hint"></p>
+      </aside>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

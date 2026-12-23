@@ -1,0 +1,24 @@
+{
+  "name": "cycling-chase-vertical",
+  "version": "0.5.0",
+  "private": true,
+  "description": "直式功率訓練台遊戲：%FTP 錨定人群相對位移（Phaser 4 + Web Bluetooth）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@types/three": "^0.188.0",
+    "phaser": "^4.3.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

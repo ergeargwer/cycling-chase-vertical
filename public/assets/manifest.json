@@ -1,0 +1,37 @@
+{
+  "pipeline": "Banana v3 背面定裝圖 → 首幀影片 → 抽幀 → 去背 → atlas",
+  "status": "placeholder-only",
+  "note": "原型階段不載入正式 atlas。下列路徑預留給直式背面素材；available=false 或檔案不存在時執行期回退程式繪製 placeholder。規格見 docs/ASSET-PIPELINE-VERTICAL.md。",
+  "crowds": [
+    {
+      "id": "baishatun",
+      "available": false,
+      "textureUrl": "assets/baishatun/baishatun-procession.png",
+      "atlasUrl": "assets/baishatun/baishatun-procession.json",
+      "pivot": { "x": 0.5, "y": 0.953 },
+      "displayScaleAtRider": 1,
+      "firstFrame": "walk_00",
+      "anim": { "prefix": "walk_", "start": 0, "end": 12, "zeroPad": 2, "frameRate": 12 }
+    },
+    {
+      "id": "marathon",
+      "available": false,
+      "textureUrl": "assets/marathon/marathon-crowd.png",
+      "atlasUrl": "assets/marathon/marathon-crowd.json",
+      "pivot": { "x": 0.5, "y": 0.95 },
+      "displayScaleAtRider": 1,
+      "firstFrame": "run_00",
+      "anim": { "prefix": "run_", "start": 0, "end": 9, "zeroPad": 2, "frameRate": 12 }
+    },
+    {
+      "id": "peloton",
+      "available": false,
+      "textureUrl": "assets/peloton/cycling-peloton.png",
+      "atlasUrl": "assets/peloton/cycling-peloton.json",
+      "pivot": { "x": 0.5, "y": 0.94 },
+      "displayScaleAtRider": 1,
+      "firstFrame": "ride_00",
+      "anim": { "prefix": "ride_", "start": 0, "end": 11, "zeroPad": 2, "frameRate": 12 }
+    }
+  ]
+}

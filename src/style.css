@@ -1,0 +1,500 @@
+:root {
+  color-scheme: dark;
+  --bg: #0e1412;
+  --panel: #17211c;
+  --ink: #f4efe4;
+  --muted: #b7c2b8;
+  --accent: #f0b429;
+  --pink: #e85d8a;
+  --line: #2a3a32;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: calc(16px * var(--font-scale, 1));
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+#app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 16px;
+}
+
+#game-shell {
+  position: relative;
+  width: min(100vw - 16px, calc((100dvh - 340px) * 9 / 16));
+  aspect-ratio: 9 / 16;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+#game-root,
+#game-root canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #24342c;
+  color: var(--ink);
+  border: 1px solid #3b5246;
+  border-radius: 8px;
+  padding: 6px 10px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+#three-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #f4efe4;
+  font-size: 13px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.three-hud-stats {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  white-space: pre-line;
+  background: rgba(14, 20, 18, 0.62);
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.45;
+}
+
+.three-hud-fps {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(14, 20, 18, 0.62);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+#three-load {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 10, 0.55);
+  z-index: 12;
+  pointer-events: none;
+}
+
+#three-load[hidden] {
+  display: none;
+}
+
+.three-load-card {
+  width: min(78%, 280px);
+  background: rgba(23, 33, 28, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-align: center;
+}
+
+.three-load-label {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.three-load-bar {
+  height: 8px;
+  background: #0e1412;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.three-load-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+.three-hud-workout {
+  position: absolute;
+  top: 188px;
+  left: 10px;
+  white-space: pre-line;
+  background: rgba(14, 20, 18, 0.7);
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.45;
+  max-width: 78%;
+}
+
+.three-hud-workout[data-band="in"] {
+  border-left: 3px solid #4ade80;
+}
+
+.three-hud-workout[data-band="out"] {
+  border-left: 3px solid #f0b429;
+}
+
+.three-hud-banner {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  background: rgba(14, 20, 18, 0.78);
+  border-radius: 10px;
+  padding: 8px 12px;
+  max-width: 86%;
+  text-align: center;
+}
+
+.three-hud-note {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  font-size: 11px;
+  color: #f0b429;
+  background: rgba(14, 20, 18, 0.55);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+#controls {
+  width: min(100vw - 16px, 540px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px 12px;
+}
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+
+.controls-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#power-slider {
+  width: 100%;
+}
+
+#ftp-input,
+#weight-input,
+#workout-select,
+#route-select,
+#weather-select,
+#shake-select,
+#color-vision-select,
+#font-scale-select,
+#plan-days-select,
+#max-hr-input,
+#rest-hr-input,
+#three-quality-select {
+  width: 88px;
+  background: #0e1412;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+#workout-select,
+#route-select,
+#weather-select {
+  width: 148px;
+}
+
+button {
+  background: #24342c;
+  color: var(--ink);
+  border: 1px solid #3b5246;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.presets button {
+  min-width: 52px;
+}
+
+.pill {
+  margin-left: auto;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #2c2410;
+  color: var(--accent);
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#power-readout {
+  color: var(--ink);
+}
+
+.hint.keys {
+  color: #d5ddd4;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 10, 0.62);
+  z-index: 20;
+  padding: 16px;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay-card {
+  width: min(100%, 320px);
+  background: #17211c;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.overlay-card h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.overlay-card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.overlay-card button {
+  margin: 4px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 16px;
+  text-align: left;
+}
+
+.summary-grid div {
+  background: #0e1412;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.summary-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.zone-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+
+.summary-grid strong {
+  font-size: 16px;
+}
+
+.summary-card {
+  width: min(100%, 420px);
+  max-height: 92%;
+  overflow: auto;
+}
+
+.settings-grid {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  margin: 8px 0 12px;
+}
+
+.settings-grid label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.history-list {
+  text-align: left;
+  margin: 8px 0 12px;
+  max-height: 180px;
+  overflow: auto;
+}
+
+.history-row {
+  background: #0e1412;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.workout-progress {
+  margin: 8px 0;
+  background: #0e1412;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.workout-fill {
+  height: 8px;
+  width: 0;
+  background: var(--accent);
+}
+
+.workout-progress .hint {
+  padding: 4px 8px 6px;
+}
+
+.zone-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
+.zone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.zone-chip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.achievement-list,
+.unlock-list {
+  text-align: left;
+  margin: 8px 0 12px;
+  max-height: 280px;
+  overflow: auto;
+}
+
+.achievement-row,
+.unlock-row {
+  background: #0e1412;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 6px;
+}
+
+.achievement-row.locked {
+  opacity: 0.55;
+}
+
+.achievement-row strong,
+.unlock-row strong {
+  display: block;
+}
+
+.achievement-row span,
+.unlock-row span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.plan-list {
+  text-align: left;
+  margin: 8px 0 12px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.plan-list h3 {
+  margin: 10px 0 6px;
+  font-size: 14px;
+}
+
+.plan-day {
+  background: #0e1412;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+}
+
+.plan-day.rest {
+  opacity: 0.6;
+}
+
+.plan-day strong {
+  display: block;
+}
+
+.plan-day span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.plan-md {
+  white-space: pre-wrap;
+  font-size: 11px;
+  color: var(--muted);
+  background: #0e1412;
+  border-radius: 8px;
+  padding: 8px;
+}
